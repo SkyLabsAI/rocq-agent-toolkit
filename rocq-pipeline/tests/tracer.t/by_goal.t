@@ -16,7 +16,7 @@
   > (rocq.theory
   >  (name roq_agent_toolkit.cram.tracer)
   >  (theories
-  >   Stdlib Ltac2))
+  >   rocq-stdlib rocq-core.ltac2))
   > EOF
   $ cp $TESTDIR/* .
 

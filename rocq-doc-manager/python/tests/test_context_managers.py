@@ -5,7 +5,7 @@ from hypothesis import given, settings
 from rocq_doc_manager import rc_sess
 from rocq_doc_manager import rocq_doc_manager_api as rdm_api
 
-from .util import LOADABLE_DOC, TRANSIENT_DOC, RDM_Tests
+from .util import LOADABLE_DOC, ROCQ_STDLIB_ARGS, TRANSIENT_DOC, RDM_Tests
 
 
 @pytest.mark.asyncio
@@ -17,7 +17,9 @@ async def test_sess_no_load() -> None:
 
 @pytest.mark.asyncio
 async def test_sess_load() -> None:
-    async with rc_sess("./tests/test.v", load_file=True) as rc:
+    async with rc_sess(
+        "./tests/test.v", rocq_args=ROCQ_STDLIB_ARGS, load_file=True
+    ) as rc:
         assert not isinstance(await rc.run_step(), rdm_api.Resp)
         await RDM_Tests.assert_check_ok(rc, term="N", lhs="N")
 
@@ -43,7 +45,7 @@ async def test_ctx_side_effects(
 ) -> None:
     cmds = [f"Compute ({i}+{i})." for i in range(100)]
     path, load = doc_path
-    async with rc_sess(path, load_file=load) as rc:
+    async with rc_sess(path, rocq_args=ROCQ_STDLIB_ARGS, load_file=load) as rc:
         ctx_expected = (
             RDM_Tests.assert_doc_unchanged(rc)
             if rollback

@@ -11,6 +11,7 @@ from rocq_doc_manager.rocq_doc_manager import AsyncRocqDocManager
 
 LOADABLE_DOC = "./tests/test.v"
 TRANSIENT_DOC = "my_fake.v"
+ROCQ_STDLIB_ARGS = ["-package", "rocq-stdlib"]
 
 
 # NOTE: The interaction of async and fixtures is quite complex, and,
@@ -26,6 +27,8 @@ class RDM_Tests:
     async def mk_rdm(
         path: str = "my_fake.v", rocq_args: list[str] | None = None
     ) -> AsyncRocqDocManager:
+        if rocq_args is None:
+            rocq_args = ROCQ_STDLIB_ARGS
         return await rocq_doc_manager.create(
             path,
             rocq_args=rocq_args,

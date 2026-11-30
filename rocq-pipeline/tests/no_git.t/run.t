@@ -15,8 +15,8 @@
   > (rocq.theory
   >  (name roq_agent_toolkit.cram.multi_task)
   >  (theories
-  >   Stdlib Ltac2
-  >   Equations Equations.Prop Equations.Type))
+  >   rocq-stdlib rocq-core.ltac2
+  >   rocq-equations.core rocq-equations.prop rocq-equations.type))
   > EOF
   $ cp $TESTDIR/* .
 
