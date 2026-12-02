@@ -6,12 +6,7 @@ type config = {
   display : string;
 }
 
-let dune =
-  match Sys.getenv_opt "DUNE" with
-  | Some(dune) when dune <> "" -> dune
-  | _ -> "dune"
-
-let dune_command args = "env", "-u" :: "DUNE_SOURCEROOT" :: dune :: args
+let dune_command args = "env", "-u" :: "DUNE_SOURCEROOT" :: "dune" :: args
 
 let get_dune_root : unit -> (Filepath.t, string) Result.t = fun () ->
   let args =

@@ -25,7 +25,7 @@ class DuneError(Exception):
 def _run_dune(
     args: list[str], cwd: str | Path | None, *, env: dict[str, str] | None = None
 ) -> str:
-    dune = os.environ.get("DUNE", "dune")
+    dune = "dune"
     res = subprocess.run(
         [dune] + args,
         capture_output=True,
