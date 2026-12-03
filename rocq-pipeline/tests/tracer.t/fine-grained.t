@@ -7,8 +7,8 @@
 
   $ mkdir deterministic_name && cd deterministic_name
   $ cat > dune-project <<EOF
-  > (lang dune 3.21)
-  > (using rocq 0.11)
+  > (lang dune 3.26)
+  > (using rocq 0.15)
   > (name test)
   > EOF
   $ cat > dune <<EOF
@@ -16,7 +16,7 @@
   > (rocq.theory
   >  (name roq_agent_toolkit.cram.tracer)
   >  (theories
-  >   Stdlib Ltac2))
+  >   rocq-stdlib rocq-core.ltac2))
   > EOF
 
   $ cat > demo.v <<EOF

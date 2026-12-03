@@ -15,7 +15,7 @@
   > run 37 "Time Succeed Timeout 30 About nat."
   > EOF
 
-  $ cat commands.txt | rocq-simple-api.toplevel
+  $ cat commands.txt | rocq-simple-api.toplevel -package rocq-stdlib | sed 's/"Finished [^"]*"/"Finished ..."/'
   [0] 1 > run 0 "Inductive n := Zero : n | Succ : n -> n."
   {
     "globrefs_diff": {
@@ -235,7 +235,7 @@
       },
       {
         "level": "notice",
-        "text": "Finished transaction in 0. secs (0.u,0.s) (successful)"
+        "text": "Finished ..."
       }
     ],
     "synterp_ast": {

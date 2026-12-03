@@ -7,8 +7,8 @@
 
   $ mkdir deterministic_name && cd deterministic_name
   $ cat > dune-project <<EOF
-  > (lang dune 3.21)
-  > (using rocq 0.11)
+  > (lang dune 3.26)
+  > (using rocq 0.15)
   > (name test)
   > EOF
   $ cat > dune <<EOF
@@ -16,8 +16,8 @@
   > (rocq.theory
   >  (name roq_agent_toolkit.cram.multi_task)
   >  (theories
-  >   Stdlib Ltac2
-  >   Equations Equations.Prop Equations.Type))
+  >   rocq-stdlib rocq-core.ltac2
+  >   rocq-equations.core rocq-equations.prop rocq-equations.type))
   > EOF
   $ cat > test.v <<EOF
   > Lemma test : (True /\ True) /\ (True /\ True).

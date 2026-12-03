@@ -3,6 +3,7 @@
  (setup_scripts setup.sh)
  (shell bash)
  (deps
+  (package rocq-runtime)
   (package rocq-core)
   (package rocq-stdlib)
   (package rocq-fake-repl)))

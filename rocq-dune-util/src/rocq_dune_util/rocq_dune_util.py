@@ -25,8 +25,9 @@ class DuneError(Exception):
 def _run_dune(
     args: list[str], cwd: str | Path | None, *, env: dict[str, str] | None = None
 ) -> str:
+    dune = "dune"
     res = subprocess.run(
-        ["dune"] + args,
+        [dune] + args,
         capture_output=True,
         cwd=str(cwd) if cwd is not None else None,
         env=env,
@@ -34,7 +35,7 @@ def _run_dune(
     stdout = res.stdout.decode(encoding="utf-8")
     if res.returncode != 0:
         stderr = res.stderr.decode(encoding="utf-8")
-        message = f'Dune command "{shlex.join(["dune"] + args)}" failed'
+        message = f'Dune command "{shlex.join([dune] + args)}" failed'
         raise DuneError(message, stdout=stdout, stderr=stderr, cwd=cwd)
     return stdout
 
@@ -149,35 +150,46 @@ def _rocq_args(file: Path, cwd: str | Path | None, build: bool) -> list[str]:
     return [x.strip() for x in _run_dune(args, cwd).splitlines()]
 
 
-def _iter_path_args(
+def _iter_dependency_args(
     args: list[str],
-) -> Iterator[tuple[Literal["I"], str] | tuple[Literal["Q"], str, str]]:
+) -> Iterator[tuple[Literal["I", "P"], str] | tuple[Literal["Q"], str, str]]:
     nb_args = len(args)
     for i in range(nb_args):
         opt = args[i]
         if opt == "-I" and i < nb_args - 1:
             yield ("I", args[i + 1])
+        if opt == "-package" and i < nb_args - 1:
+            yield ("P", args[i + 1])
         if (opt == "-Q" or opt == "-R") and i < nb_args - 2:
             yield ("Q", args[i + 1], args[i + 2])
 
 
 def _extra_args(args: list[str], extra_args: list[list[str]]) -> list[str]:
     covered_i: set[str] = set()
+    covered_p: set[str] = set()
     covered_q: set[str] = set()
-    for arg in _iter_path_args(args):
+    for arg in _iter_dependency_args(args):
         if arg[0] == "I":
             covered_i.add(arg[1])
+        if arg[0] == "P":
+            covered_p.add(arg[1])
         if arg[0] == "Q":
             covered_q.add(arg[1])
     new_args = []
     for args in extra_args:
-        for arg in _iter_path_args(args):
+        for arg in _iter_dependency_args(args):
             if arg[0] == "I":
                 d = arg[1]
                 if d not in covered_i:
                     covered_i.add(d)
                     new_args.append("-I")
                     new_args.append(d)
+            if arg[0] == "P":
+                package = arg[1]
+                if package not in covered_p:
+                    covered_p.add(package)
+                    new_args.append("-package")
+                    new_args.append(package)
             if arg[0] == "Q":
                 d = arg[1]
                 m = arg[2]
@@ -265,8 +277,6 @@ class DuneRocqPlugin:
         Resolves the plugin to Rocq files paths relative to `source_root`. If
         the plugin is not in the workspace, an empty list of files is given,
         and it is checked that the package is available in an installed form.
-        Installed plugins are currently always available to Rocq, so we don't
-        need to do anything specific for Rocq to have access to them.
 
         @param source_root: root of the dune workspace
         @returns: list of paths to Rocq sources, relative to `source_root`
@@ -336,8 +346,7 @@ def rocq_args_for(
                 raise ValueError(f"Expected relative path, given {str(rel)}")
             deps.append(source_root / rel)
 
-    # Indicates whether we need to access extra installed deps.
-    needs_installed_plugin = False
+    installed_plugin_packages: list[str] = []
 
     # Resolving the plugins.
     if plugins:
@@ -349,7 +358,7 @@ def rocq_args_for(
                 for dep in plugin_deps:
                     deps.append(source_root / dep)
             else:
-                needs_installed_plugin = True
+                installed_plugin_packages.append(plugin.findlib_pkg)
 
     # Build the extra dependencies if needed. Note that the dependencies of
     # the main file are built separately, when calling `_rocq_args`, as there
@@ -361,11 +370,8 @@ def rocq_args_for(
     # Getting command-line arguments for the file and the extra dependencies.
     rocq_args = _rocq_args(path, cwd, build)
     extra_args = [_rocq_args(dep, cwd, False) for dep in deps]
+    extra_args.extend([["-package", package] for package in installed_plugin_packages])
     if extra_args:
         rocq_args = rocq_args + _extra_args(rocq_args, extra_args)
-
-    # HACK: make sure to allow loading installed plugins.
-    if needs_installed_plugin:
-        rocq_args.remove("-boot")
 
     return rocq_args

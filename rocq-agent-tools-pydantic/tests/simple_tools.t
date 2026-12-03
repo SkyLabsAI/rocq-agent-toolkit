@@ -7,16 +7,16 @@
 
   $ mkdir deterministic_name && cd deterministic_name
   $ cat > dune-project <<EOF
-  > (lang dune 3.21)
-  > (using rocq 0.11)
+  > (lang dune 3.26)
+  > (using rocq 0.15)
   > EOF
   $ cat > dune <<EOF
   > (include_subdirs qualified)
   > (rocq.theory
   >  (name rocq_agent_toolkit.cram.simple_tools)
   >  (theories
-  >   Stdlib Ltac2
-  >   Equations Equations.Prop Equations.Type))
+  >   rocq-stdlib rocq-core.ltac2
+  >   rocq-equations.core rocq-equations.prop rocq-equations.type))
   > EOF
   $ cp -r $TESTDIR/theories .
 
